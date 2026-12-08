@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎤 LOVELY 9色演唱會 3D — 藍色主題園區漫遊</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      overflow: hidden;
+      background: #091326;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      color: #f8fafc;
+      user-select: none;
+    }
+    canvas { display: block; }
+
+    /* 網站頂部導覽列 */
+    .navbar {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(10, 22, 46, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 200, 255, 0.45);
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 12, 36, 0.55);
+      flex-wrap: nowrap;
+    }
+    .navbar .brand {
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      color: #5ce1ff;
+      white-space: nowrap;
+    }
+    .mp-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(92, 225, 255, 0.14);
+      color: #a5f3fc;
+      border: 1px solid rgba(92, 225, 255, 0.35);
+      white-space: nowrap;
+    }
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      color: #e0f2fe;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .nav-btn:hover {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #fff;
+    }
+    .nav-btn.active {
+      background: #38bdf8;
+      border-color: #7dd3fc;
+      color: #071326;
+      font-weight: 700;
+    }
+
+    /* 跳躍按鈕 */
+    .jump-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 148px;
+      z-index: 10;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      border: 1px solid #bae6fd;
+      color: #071326;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
+      transition: transform 0.12s;
+    }
+    .jump-btn:hover { transform: scale(1.05); }
+    .jump-btn:active { transform: scale(0.96); }
+
+    /* 底部應援聊天列 */
+    .chat-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(10, 22, 46, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 200, 255, 0.38);
+      padding: 6px 10px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 12, 36, 0.55);
+    }
+    .chat-input {
+      width: 170px;
+      background: rgba(7, 17, 36, 0.88);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      color: #f8fafc;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      outline: none;
+    }
+    .chat-input:focus {
+      border-color: #38bdf8;
+    }
+    .chat-send, .quick-cheer {
+      background: rgba(37, 99, 235, 0.32);
+      border: 1px solid rgba(96, 165, 250, 0.55);
+      color: #e0f2fe;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .chat-send:hover, .quick-cheer:hover {
+      background: #3b82f6;
+      color: #fff;
+    }
+
+    /* 開場歡迎彈窗 */
+    .welcome-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(6, 13, 28, 0.82);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .welcome-card {
+      max-width: 460px;
+      width: 100%;
+      background: #0e1d38;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 20px;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 8, 24, 0.75);
+    }
+    .welcome-card h1 {
+      font-size: 21px;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #7dd3fc, #38bdf8, #2563eb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .welcome-card p {
+      font-size: 13px;
+      line-height: 1.55;
+      color: #bae6fd;
+      margin-bottom: 14px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .field-box label {
+      display: block;
+      font-size: 12px;
+      color: #93c5fd;
+      margin-bottom: 5px;
+    }
+    .field-box input, .field-box select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: #071226;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
+      background: rgba(7, 17, 36, 0.78);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      color: #93c5fd;
+      margin-bottom: 18px;
+    }
+    .controls-grid strong { color: #f0f9ff; display: block; margin-bottom: 2px; }
+    .start-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      color: #061326;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .start-btn:hover { transform: scale(1.02); }
+  </style>
+
+  <!-- p5.js -->
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js"></script>
+  <!-- three.js importmap -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <!-- 頂部功能導覽列 -->
+  <div class="navbar">
+    <span class="brand">💙 LOVELY BLUE FEST 3D</span>
+    <span class="mp-badge" id="mp-status">連線準備中</span>
+    <button class="nav-btn" id="btn-stage">前往主舞台</button>
+    <button class="nav-btn" id="btn-booth">前往周邊攤位島</button>
+    <button class="nav-btn" id="btn-night">🌌 藍色夜場模式</button>
+    <button class="nav-btn" id="btn-reset">重置位置</button>
+  </div>
+
+  <!-- 跳躍快捷按鈕 -->
+  <button class="jump-btn" id="btn-jump">🦘 跳躍 (Space)</button>
+
+  <!-- 底部應援聊天列 -->
+  <div class="chat-bar" id="chat-bar">
+    <button class="quick-cheer" data-msg="💙 BLUE WAVE！">BLUE WAVE</button>
+    <button class="quick-cheer" data-msg="🎤 LOVELY 安可！">LOVELY 安可</button>
+    <input class="chat-input" id="chat-input" type="text" maxlength="24" placeholder="喊出藍色應援口號..." />
+    <button class="chat-send" id="chat-send">送出</button>
+  </div>
+
+  <!-- 開場歡迎導覽 -->
+  <div class="welcome-modal" id="welcome-modal">
+    <div class="welcome-card">
+      <h1>💙 LOVELY 9色藍色演唱會園區</h1>
+      <p>挑選你喜歡的 9 款 LOVELY 造型漫遊藍色主題演唱會園區，走過跨島橋前往周邊攤位島領取小卡、餐車島領取蜂蜜蛋糕，集滿 3 個紀念章解鎖「演唱會正式開演」新場景！</p>
+      <div class="form-row">
+        <div class="field-box">
+          <label for="nickname-input">歌迷暱稱</label>
+          <input id="nickname-input" type="text" maxlength="12" value="天藍LOVELY" placeholder="輸入暱稱" />
+        </div>
+        <div class="field-box">
+          <label for="lovely-select">LOVELY 9色造型選擇</label>
+          <select id="lovely-select">
+            <option value="0">01 天空藍 LOVELY（笑臉）</option>
+            <option value="1">02 草木綠 LOVELY（波浪瀏海）</option>
+            <option value="2">03 甜心粉 LOVELY（微笑甜心）</option>
+            <option value="3">04 紫羅蘭 LOVELY（側分瀏海）</option>
+            <option value="4">05 暖陽黃 LOVELY（開心大笑）</option>
+            <option value="5">06 薄荷綠 LOVELY（沉穩平口）</option>
+            <option value="6">07 奶油白 LOVELY（俏皮笑顏）</option>
+            <option value="7">08 熾焰紅 LOVELY（斜瀏海笑臉）</option>
+            <option value="8">09 深海藍 LOVELY（雙峰瀏海）</option>
+          </select>
+        </div>
+      </div>
+      <div class="controls-grid">
+        <div><strong>🃏 周邊攤位小卡</strong>任務 #2 可領取小卡</div>
+        <div><strong>🍯 餐車蜂蜜蛋糕</strong>任務 #3 可領取蜂蜜蛋糕</div>
+        <div><strong>👥 園區路人增加</strong>多位 LOVELY 路人逛展中</div>
+        <div><strong>🎤 正式開演</strong>集滿 3 章解鎖新舞台秀</div>
+      </div>
+      <button class="start-btn" id="start-btn">進入藍色演唱會園區</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // ==========================================
+    // 0. 共用多人伺服器設定（mp.js）
+    // ==========================================
+    const SERVER_URL = 'https://cfchen58.synology.me:3443';
+    const mpStatusEl = document.getElementById('mp-status');
+    let myNickname = '天藍LOVELY';
+    let myAvatarId = 0;
+    let mpConnected = false;
+
+    const remotePlayers = new Map();
+    const chatBubbles = new Map();
+
+    function loadMpScript() {
+      return new Promise((resolve) => {
+        if (window.MP) return resolve(true);
+        const candidates = ['./mp.js', '../mp.js'];
+        let idx = 0;
+
+        function tryNext() {
+          if (idx >= candidates.length) return resolve(false);
+          const script = document.createElement('script');
+          script.src = candidates[idx++];
+          script.onload = () => resolve(Boolean(window.MP));
+          script.onerror = tryNext;
+          document.head.appendChild(script);
+        }
+        tryNext();
+      });
+    }
+
+    // ==========================================
+    // 1. 圖片一：9 款 LOVELY 顏色、造型、瀏海與表情設定
+    // ==========================================
+    const LOVELY_9 = [
+      { code: 'LOVELY_01', color: 0x2fa4c7, eye: 0x3b235a, mouth: 'smile',   bangs: 'none' },
+      { code: 'LOVELY_02', color: 0x9ed36a, eye: 0x4c2a6a, mouth: 'neutral', bangs: 'wavy' },
+      { code: 'LOVELY_03', color: 0xee7c91, eye: 0x1b4d4a, mouth: 'neutral', bangs: 'wavy' },
+      { code: 'LOVELY_04', color: 0x6b539c, eye: 0x24193d, mouth: 'oh',      bangs: 'side' },
+      { code: 'LOVELY_05', color: 0xf6bd38, eye: 0x214854, mouth: 'laugh',   bangs: 'wavy' },
+      { code: 'LOVELY_06', color: 0x45b683, eye: 0x24193d, mouth: 'neutral', bangs: 'none' },
+      { code: 'LOVELY_07', color: 0xf5efe6, eye: 0x5c262e, mouth: 'smile',   bangs: 'none' },
+      { code: 'LOVELY_08', color: 0xd93829, eye: 0x26294a, mouth: 'laugh',   bangs: 'side' },
+      { code: 'LOVELY_09', color: 0x255799, eye: 0x5c262e, mouth: 'frown',   bangs: 'twinPeak' }
+    ];
+
+    // ==========================================
+    // 2. 演唱會調色盤（圖片二：藍色主題演唱會）
+    // ==========================================
+    const C = {
+      bgBlueNight: 0x091326,
+      bgBlueDay: 0x1e4b8a,
+      arenaFloor: 0x16294a,
+      walkway: 0x1f3b69,
+      islandFloor: 0x18315c,
+      bridgeFloor: 0x2563eb,
+      stageMain: 0x0d1b33,
+      stageCatwalk: 0x1d4ed8,
+      blueScreen: 0x1d6fe8,
+      blueGlow: 0x38bdf8,
+      iceCyan: 0x7dd3fc,
+      deepRoyal: 0x1e3a8a,
+      speakerBlack: 0x0b1221,
+      faceWhite: 0xfffdf9
+    };
+
+    // ==========================================
+    // 3. Three.js 場景、正交攝影機、渲染器與藍色燈光
+    // ==========================================
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(C.bgBlueNight);
+
+    let viewSize = 18;
+    const aspect = window.innerWidth / window.innerHeight;
+    const camera = new THREE.OrthographicCamera(
+      -viewSize * aspect, viewSize * aspect,
+      viewSize, -viewSize,
+      0.1, 200
+    );
+
+    const CAM_OFFSET = new THREE.Vector3(30, 30, 30);
+    camera.position.copy(CAM_OFFSET);
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.domElement.style.position = 'fixed';
+    renderer.domElement.style.top = '0';
+    renderer.domElement.style.left = '0';
+    renderer.domElement.style.zIndex = '1';
+    document.body.appendChild(renderer.domElement);
+
+    const hemiLight = new THREE.HemisphereLight(0x7dd3fc, 0x0c1933, 1.05);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xdbeafe, 1.4);
+    dirLight.position.set(22, 35, 18);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(2048, 2048);
+    const d = 34;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    dirLight.shadow.camera.near = 5;
+    dirLight.shadow.camera.far = 100;
+    scene.add(dirLight);
+    scene.add(dirLight.target);
+
+    const stageLight = new THREE.PointLight(C.blueGlow, 4.4, 30);
+    stageLight.position.set(0, 6.5, -11);
+    scene.add(stageLight);
+
+    // ==========================================
+    // 4. 萬用低多邊形積木函式
+    // ==========================================
+    function mat(color, emissive = 0x000000, emissiveIntensity = 0) {
+      return new THREE.MeshStandardMaterial({
+        color,
+        emissive,
+        emissiveIntensity,
+        roughness: 0.6,
+        metalness: 0.1,
+        flatShading: true
+      });
+    }
+
+    function box(w, h, d, color, x = 0, y = 0, z = 0, opts = {}) {
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        mat(color, opts.emissive || 0x000000, opts.emissiveIntensity || 0)
+      );
+      mesh.position.set(x, y, z);
+      mesh.castShadow = opts.castShadow ?? true;
+      mesh.receiveShadow = opts.receiveShadow ?? true;
+      return mesh;
+    }
+
+    function cyl(rt, rb, h, seg, color, x = 0, y = 0, z = 0, opts = {}) {
+      const mesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(rt, rb, h, seg),
+        mat(color, opts.emissive || 0x000000, opts.emissiveIntensity || 0)
+      );
+      mesh.position.set(x, y, z);
+      mesh.castShadow = opts.castShadow ?? true;
+      mesh.receiveShadow = opts.receiveShadow ?? true;
+      return mesh;
+    }
+
+    function ball(r, color, x = 0, y = 0, z = 0, opts = {}) {
+      const mesh = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(r, 1),
+        mat(color, opts.emissive || 0x000000, opts.emissiveIntensity || 0)
+      );
+      mesh.position.set(x, y, z);
+      mesh.castShadow = opts.castShadow ?? true;
+      mesh.receiveShadow = opts.receiveShadow ?? true;
+      return mesh;
+    }
+
+    // ==========================================
+    // 5. 建造藍色主題演唱會園區、左右獨立島嶼與跨島橋樑
+    // ==========================================
+    const world = new THREE.Group();
+    scene.add(world);
+
+    const WALKABLE_ZONES = [
+      [-15.2, 15.2, -7.0, 11.0],      // 主舞台前搖滾廣場
+      [-20.5, -14.5, -1.2, 5.2],     // 左側跨島橋樑
+      [-29.2, -19.8, -4.0, 8.0],     // 左側周邊攤位島
+      [14.5, 20.5, -1.2, 5.2],       // 右側跨島橋樑
+      [19.8, 29.2, -4.0, 8.0]        // 右側藍色應援餐車島
+    ];
+
+    const BOX_COLLIDERS = [];
+    const CIRCLE_COLLIDERS = [];
+
+    function addPlatform(x, z, w, d, color = C.arenaFloor) {
+      const h = 1.2;
+      world.add(box(w, h, d, color, x, -h / 2, z, { castShadow: false }));
+      world.add(box(w + 0.1, 0.14, d + 0.1, C.blueGlow, x, -0.08, z, {
+        castShadow: false,
+        emissive: C.deepRoyal,
+        emissiveIntensity: 0.45
+      }));
+    }
+
+    function addBridge(x, z, lengthX, widthZ) {
+      const h = 0.7;
+      world.add(box(lengthX, h, widthZ, C.bridgeFloor, x, -h / 2, z, {
+        castShadow: false,
+        emissive: C.deepRoyal,
+        emissiveIntensity: 0.35
+      }));
+      world.add(box(lengthX, 0.08, 0.2, C.iceCyan, x, -0.02, z - widthZ * 0.45, {
+        castShadow: false,
+        emissive: C.blueGlow,
+        emissiveIntensity: 0.75
+      }));
+      world.add(box(lengthX, 0.08, 0.2, C.iceCyan, x, -0.02, z + widthZ * 0.45, {
+        castShadow: false,
+        emissive: C.blueGlow,
+        emissiveIntensity: 0.75
+      }));
+      const halfL = lengthX * 0.36;
+      const halfW = widthZ * 0.46;
+      for (const ox of [-halfL, 0, halfL]) {
+        for (const oz of [-halfW, halfW]) {
+          world.add(cyl(0.08, 0.1, 1.0, 6, C.iceCyan, x + ox, 0.5, z + oz, {
+            emissive: C.blueGlow,
+            emissiveIntensity: 0.5
+          }));
+        }
+      }
+    }
+
+    addPlatform(0, 2, 30, 18, C.arenaFloor);
+    addBridge(-17.5, 2.0, 6.2, 6.4);
+    addPlatform(-24.5, 2.0, 10.5, 12.0, C.islandFloor);
+    addBridge(17.5, 2.0, 6.2, 6.4);
+    addPlatform(24.5, 2.0, 10.5, 12.0, C.islandFloor);
+
+    // 藍色主題主舞台 + 延伸 T 字舞台 + 燈光架
+    function buildBlueMainStage() {
+      const g = new THREE.Group();
+      g.add(box(20, 1.8, 7, C.stageMain, 0, 0.9, -11.5));
+      g.add(box(4.5, 1.5, 5, C.stageCatwalk, 0, 0.75, -6.5, {
+        emissive: C.deepRoyal,
+        emissiveIntensity: 0.35
+      }));
+      g.add(box(16, 6.5, 0.8, 0x09162e, 0, 5.0, -14.3));
+
+      const screenMesh = box(14.5, 5.2, 0.2, C.blueScreen, 0, 5.0, -13.85, {
+        emissive: 0x1d4ed8,
+        emissiveIntensity: 0.75
+      });
+      g.add(screenMesh);
+
+      g.add(box(14.5, 0.25, 0.25, C.iceCyan, 0, 7.45, -13.82, {
+        emissive: C.blueGlow,
+        emissiveIntensity: 0.85
+      }));
+      g.add(box(18, 0.5, 0.5, 0x1e3a8a, 0, 8.5, -13.5));
+
+      g.add(cyl(0.22, 0.28, 7.2, 8, 0x1d4ed8, -8.5, 4.5, -12.8));
+      g.add(cyl(0.22, 0.28, 7.2, 8, 0x1d4ed8, 8.5, 4.5, -12.8));
+
+      BOX_COLLIDERS.push({ minX: -10.2, maxX: 10.2, minZ: -15.2, maxZ: -7.8 });
+      BOX_COLLIDERS.push({ minX: -2.5, maxX: 2.5, minZ: -8.2, maxZ: -3.8 });
+      return { group: g, screenMesh };
+    }
+    const mainStageObj = buildBlueMainStage();
+    world.add(mainStageObj.group);
+
+    // 集滿 3 個任務後解鎖的「演唱會正式開演」新舞台場景
+    const showtimeGroup = new THREE.Group();
+    showtimeGroup.visible = false;
+    world.add(showtimeGroup);
+
+    const showtimeBeams = [];
+    const showtimeOrbs = [];
+
+    function buildShowtimeScene() {
+      showtimeGroup.add(box(19.6, 0.45, 3.0, C.blueGlow, 0, 10.2, -12.2, {
+        emissive: C.blueGlow,
+        emissiveIntensity: 0.9,
+        castShadow: false
+      }));
+
+      const beamPositions = [-7.2, -3.6, 0, 3.6, 7.2];
+      beamPositions.forEach((bx, i) => {
+        const beam = cyl(0.28, 0.82, 13.0, 10, C.iceCyan, bx, 11.2, -11.5, {
+          emissive: C.blueGlow,
+          emissiveIntensity: 0.85,
+          castShadow: false
+        });
+        beam.material.transparent = true;
+        beam.material.opacity = 0.35;
+        showtimeGroup.add(beam);
+        showtimeBeams.push({ mesh: beam, phase: i * 0.85 });
+      });
+
+      showtimeGroup.add(box(0.22, 0.16, 5.0, C.iceCyan, -2.2, 1.55, -6.5, {
+        emissive: C.blueGlow,
+        emissiveIntensity: 0.95,
+        castShadow: false
+      }));
+      showtimeGroup.add(box(0.22, 0.16, 5.0, C.iceCyan, 2.2, 1.55, -6.5, {
+        emissive: C.blueGlow,
+        emissiveIntensity: 0.95,
+        castShadow: false
+      }));
+
+      for (let i = 0; i < 12; i++) {
+        const angle = (i / 12) * Math.PI * 2;
+        const radius = 9.5;
+        const orb = ball(
+          0.26,
+          i % 2 === 0 ? C.iceCyan : C.blueGlow,
+          Math.cos(angle) * radius,
+          3.5,
+          -2.0 + Math.sin(angle) * radius,
+          {
+            emissive: C.blueGlow,
+            emissiveIntensity: 0.9,
+            castShadow: false
+          }
+        );
+        showtimeGroup.add(orb);
+        showtimeOrbs.push({ mesh: orb, angle, radius, yBase: 3.5 + (i % 3) * 0.65 });
+      }
+    }
+    buildShowtimeScene();
+
+    // 藍色 PA 音響塔
+    function buildSpeakerTower(x, z) {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      g.add(cyl(0.25, 0.35, 6.5, 6, 0x1e3a8a, 0, 3.25, 0));
+      for (let i = 0; i < 3; i++) {
+        const y = 3.2 + i * 1.1;
+        g.add(box(1.5, 0.85, 1.2, C.speakerBlack, 0, y, 0.2));
+        g.add(box(1.55, 0.12, 1.25, C.blueGlow, 0, y - 0.35, 0.2, {
+          emissive: C.blueGlow,
+          emissiveIntensity: 0.8
+        }));
+      }
+      g.add(ball(0.32, C.iceCyan, 0, 6.7, 0, {
+        emissive: C.blueGlow,
+        emissiveIntensity: 0.85
+      }));
+      CIRCLE_COLLIDERS.push({ x, z, r: 0.9 });
+      return g;
+    }
+    world.add(buildSpeakerTower(-11.2, -8.5));
+    world.add(buildSpeakerTower(11.2, -8.5));
+
+    // 周邊商品攤位（左側獨立小島 + 小卡展示牌）
+    function buildMerchBooth(x, z) {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      g.add(box(4.4, 1.2, 2.0, 0x172b52, 0, 0.6, 0));
+      g.add(cyl(0.1, 0.1, 2.3, 6, 0x60a5fa, -2.0, 2.35, -0.85));
+      g.add(cyl(0.1, 0.1, 2.3, 6, 0x60a5fa, 2.0, 2.35, -0.85));
+      g.add(cyl(0.1, 0.1, 2.0, 6, 0x60a5fa, -2.0, 2.2, 0.85));
+      g.add(cyl(0.1, 0.1, 2.0, 6, 0x60a5fa, 2.0, 2.2, 0.85));
+      const roof = box(4.8, 0.25, 2.6, 0x2563eb, 0, 3.5, 0);
+      roof.rotation.x = 0.14;
+      g.add(roof);
+      g.add(box(2.8, 0.6, 0.2, C.iceCyan, 0, 4.05, 0.5, {
+        emissive: C.blueGlow,
+        emissiveIntensity: 0.55
+      }));
+      // 攤位桌面小卡立牌示意
+      g.add(box(0.55, 0.8, 0.08, 0xe0f2fe, -0.7, 1.55, 0.45, {
+        emissive: C.blueGlow,
+        emissiveIntensity: 0.35
+      }));
+      g.add(box(0.55, 0.8, 0.08, 0x7dd3fc, 0.7, 1.55, 0.45, {
+        emissive: C.blueGlow,
+        emissiveIntensity: 0.35
+      }));
+      BOX_COLLIDERS.push({ minX: x - 2.2, maxX: x + 2.2, minZ: z - 1.1, maxZ: z + 1.1 });
+      return g;
+    }
+    world.add(buildMerchBooth(-25.2, 4.0));
+
+    // 藍色應援餐車（右側獨立小島 + 蜂蜜蛋糕展示）
+    function buildFoodTruck(x, z) {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      g.add(box(4.6, 2.3, 2.2, 0x1d4ed8, 0, 1.45, 0));
+      g.add(box(4.7, 0.45, 2.3, 0xe0f2fe, 0, 2.4, 0));
+      const wheelOffsets = [[-1.4, 1.1], [1.4, 1.1], [-1.4, -1.1], [1.4, -1.1]];
+      for (const [wx, wz] of wheelOffsets) {
+        const w = cyl(0.45, 0.45, 0.3, 10, 0x091326, wx, 0.45, wz);
+        w.rotation.x = Math.PI / 2;
+        g.add(w);
+      }
+      g.add(ball(0.5, C.iceCyan, 0, 3.1, 0, {
+        emissive: C.blueGlow,
+        emissiveIntensity: 0.6
+      }));
+      // 餐車窗台蜂蜜蛋糕盒示意
+      g.add(box(0.7, 0.38, 0.5, 0xfbbf24, 0, 1.38, 1.05, {
+        emissive: 0xd97706,
+        emissiveIntensity: 0.35
+      }));
+      BOX_COLLIDERS.push({ minX: x - 2.3, maxX: x + 2.3, minZ: z - 1.2, maxZ: z + 1.2 });
+      return g;
+    }
+    world.add(buildFoodTruck(25.2, 4.0));
+
+    // 藍色發光能量樹
+    function buildLightTree(x, z) {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      g.add(cyl(0.18, 0.25, 2.2, 6, 0x1e3a8a, 0, 1.1, 0));
+      g.add(cyl(0, 1.2, 2.2, 5, 0x2563eb, 0, 2.8, 0));
+      g.add(cyl(0, 0.9, 1.7, 5, C.iceCyan, 0, 3.9, 0));
+      CIRCLE_COLLIDERS.push({ x, z, r: 0.75 });
+      return g;
+    }
+    world.add(buildLightTree(-13.2, 7.5));
+    world.add(buildLightTree(13.2, 7.5));
+    world.add(buildLightTree(-27.8, -2.0));
+    world.add(buildLightTree(27.8, -2.0));
+
+    // ==========================================
+    // 6. 還原第一張圖：9 款 LOVELY 玩偶造型（愛心耳＋心形臉＋表情/瀏海）
+    // ==========================================
+    function buildHeartEar(color) {
+      const ear = new THREE.Group();
+      const lobeL = ball(0.24, color, -0.11, 0.14, 0);
+      const lobeR = ball(0.24, color, 0.11, 0.14, 0);
+      const tip = cyl(0.03, 0.28, 0.28, 6, color, 0, -0.05, 0);
+      tip.rotation.z = Math.PI;
+      ear.add(lobeL, lobeR, tip);
+      return ear;
+    }
+
+    function makeLovelyDoll(idx = 0, hasLightStick = true) {
+      const spec = LOVELY_9[idx % LOVELY_9.length];
+      const root = new THREE.Group();
+
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 0.34, 4, 8), mat(spec.color));
+      body.position.y = 0.88;
+      body.castShadow = true;
+      root.add(body);
+
+      const earL = buildHeartEar(spec.color);
+      earL.position.set(-0.46, 2.26, -0.04);
+      earL.rotation.z = 0.38;
+      root.add(earL);
+
+      const earR = buildHeartEar(spec.color);
+      earR.position.set(0.46, 2.26, -0.04);
+      earR.rotation.z = -0.38;
+      root.add(earR);
+
+      const hood = ball(0.57, spec.color, 0, 1.84, 0);
+      root.add(hood);
+
+      const facePlate = new THREE.Mesh(
+        new THREE.SphereGeometry(0.45, 10, 8),
+        mat(C.faceWhite)
+      );
+      facePlate.scale.set(0.95, 1.02, 0.35);
+      facePlate.position.set(0, 1.8, 0.34);
+      root.add(facePlate);
+
+      const chinHeart = cyl(0.02, 0.22, 0.22, 5, C.faceWhite, 0, 1.48, 0.44);
+      chinHeart.rotation.z = Math.PI;
+      root.add(chinHeart);
+
+      if (spec.bangs === 'wavy') {
+        for (let i = -2; i <= 2; i++) {
+          root.add(ball(0.11, spec.color, i * 0.13, 2.15, 0.46));
+        }
+      } else if (spec.bangs === 'side') {
+        const sweep = box(0.44, 0.14, 0.22, spec.color, 0.14, 2.1, 0.47);
+        sweep.rotation.z = -0.28;
+        root.add(sweep);
+      } else if (spec.bangs === 'twinPeak') {
+        const pL = box(0.26, 0.12, 0.2, spec.color, -0.14, 2.13, 0.47);
+        pL.rotation.z = 0.25;
+        const pR = box(0.26, 0.12, 0.2, spec.color, 0.14, 2.13, 0.47);
+        pR.rotation.z = -0.25;
+        root.add(pL, pR);
+      }
+
+      root.add(ball(0.085, spec.eye, -0.18, 1.85, 0.56));
+      root.add(ball(0.085, spec.eye, 0.18, 1.85, 0.56));
+      root.add(ball(0.028, 0xffffff, -0.21, 1.89, 0.63));
+      root.add(ball(0.028, 0xffffff, 0.15, 1.89, 0.63));
+
+      if (spec.mouth === 'smile') {
+        root.add(ball(0.065, 0xd93829, 0, 1.66, 0.56));
+      } else if (spec.mouth === 'laugh') {
+        const openMouth = ball(0.085, 0xb91c1c, 0, 1.65, 0.56);
+        openMouth.scale.set(1.15, 0.85, 0.6);
+        root.add(openMouth);
+      } else if (spec.mouth === 'oh') {
+        const tinyO = ball(0.055, 0xd93829, 0, 1.66, 0.56);
+        root.add(tinyO);
+      } else if (spec.mouth === 'frown') {
+        const frownLine = box(0.14, 0.03, 0.06, 0x7f1d1d, 0, 1.64, 0.57);
+        frownLine.rotation.z = 0.12;
+        root.add(frownLine);
+      } else {
+        root.add(box(0.13, 0.025, 0.05, 0x7f1d1d, 0, 1.66, 0.57));
+      }
+
+      function makeLimb(x, y, radius, length, color) {
+        const pivot = new THREE.Group();
+        pivot.position.set(x, y, 0);
+        const limbGeo = new THREE.CapsuleGeometry(radius, length, 3, 6);
+        const mesh = new THREE.Mesh(limbGeo, mat(color));
+        mesh.position.y = -length * 0.5 - radius * 0.5;
+        mesh.castShadow = true;
+        pivot.add(mesh);
+        root.add(pivot);
+        return pivot;
+      }
+
+      const leftArm = makeLimb(-0.48, 1.15, 0.12, 0.24, spec.color);
+      const rightArm = makeLimb(0.48, 1.15, 0.12, 0.24, spec.color);
+      const leftLeg = makeLimb(-0.18, 0.56, 0.13, 0.24, spec.color);
+      const rightLeg = makeLimb(0.18, 0.56, 0.13, 0.24, spec.color);
+
+      if (hasLightStick) {
+        const stickGroup = new THREE.Group();
+        stickGroup.position.set(0, -0.36, 0.1);
+        stickGroup.rotation.x = Math.PI / 3;
+        stickGroup.add(cyl(0.04, 0.04, 0.24, 6, 0xffffff, 0, 0, 0));
+        stickGroup.add(cyl(0.065, 0.065, 0.55, 6, C.blueGlow, 0, 0.38, 0, {
+          emissive: C.blueGlow,
+          emissiveIntensity: 0.95
+        }));
+        rightArm.add(stickGroup);
+      }
+
+      return {
+        root,
+        leftArm,
+        rightArm,
+        leftLeg,
+        rightLeg,
+        walkPhase: 0,
+        vy: 0,
+        isAirborne: false
+      };
+    }
+
+    const player = makeLovelyDoll(0, true);
+    player.root.position.set(0, 0, 5);
+    scene.add(player.root);
+
+    function triggerPlayerJump() {
+      if (!player.isAirborne) {
+        player.vy = 8.8;
+        player.isAirborne = true;
+        player.root.scale.set(0.9, 1.12, 0.9);
+      }
+    }
+
+    function applyPlayerLovelyAppearance(idx) {
+      const chosenIdx = Number(idx) % LOVELY_9.length;
+      myAvatarId = chosenIdx;
+      const oldPos = player.root.position.clone();
+      const oldRotY = player.root.rotation.y;
+      const oldVy = player.vy;
+      const oldAir = player.isAirborne;
+      scene.remove(player.root);
+      const nextDoll = makeLovelyDoll(chosenIdx, true);
+      nextDoll.root.position.copy(oldPos);
+      nextDoll.root.rotation.y = oldRotY;
+      player.root = nextDoll.root;
+      player.leftArm = nextDoll.leftArm;
+      player.rightArm = nextDoll.rightArm;
+      player.leftLeg = nextDoll.leftLeg;
+      player.rightLeg = nextDoll.rightLeg;
+      player.walkPhase = nextDoll.walkPhase;
+      player.vy = oldVy;
+      player.isAirborne = oldAir;
+      scene.add(player.root);
+    }
+
+    const singer = makeLovelyDoll(2, true);
+    singer.root.position.set(0, 1.5, -6.5);
+    scene.add(singer.root);
+
+    const dancerL = makeLovelyDoll(0, false);
+    dancerL.root.position.set(-4.5, 1.8, -10.2);
+    scene.add(dancerL.root);
+
+    const dancerR = makeLovelyDoll(8, false);
+    dancerR.root.position.set(4.5, 1.8, -10.2);
+    scene.add(dancerR.root);
+
+    // 園區內多位 LOVELY 路人 NPC（主廣場、左側周邊島、右側餐車島）
+    const npcConfigs = [
+      {
+        avatar: 4,
+        speed: 3.1,
+        cheer: true,
+        points: [[-7, 0, 2], [7, 0, 2], [7, 0, -2], [-7, 0, -2]]
+      },
+      {
+        avatar: 1,
+        speed: 2.5,
+        cheer: true,
+        points: [[-9, 0, 7], [9, 0, 7], [9, 0, 4], [-9, 0, 4]]
+      },
+      {
+        avatar: 3,
+        speed: 2.2,
+        cheer: false,
+        points: [[-22.5, 0, 0.5], [-26.5, 0, 0.5], [-26.5, 0, 6.2], [-22.5, 0, 6.2]]
+      },
+      {
+        avatar: 5,
+        speed: 2.4,
+        cheer: true,
+        points: [[-21.2, 0, 2.0], [-16.0, 0, 2.0], [-12.0, 0, 2.0], [-16.0, 0, 2.0]]
+      },
+      {
+        avatar: 6,
+        speed: 2.2,
+        cheer: false,
+        points: [[22.5, 0, 0.5], [26.5, 0, 0.5], [26.5, 0, 6.2], [22.5, 0, 6.2]]
+      },
+      {
+        avatar: 7,
+        speed: 2.4,
+        cheer: true,
+        points: [[21.2, 0, 2.0], [16.0, 0, 2.0], [12.0, 0, 2.0], [16.0, 0, 2.0]]
+      }
+    ];
+
+    const npcCrowd = npcConfigs.map((cfg) => {
+      const doll = makeLovelyDoll(cfg.avatar, cfg.cheer);
+      const [sx, sy, sz] = cfg.points[0];
+      doll.root.position.set(sx, sy, sz);
+      scene.add(doll.root);
+      return {
+        doll,
+        speed: cfg.speed,
+        cheer: cfg.cheer,
+        path: cfg.points.map(([px, py, pz]) => new THREE.Vector3(px, py, pz)),
+        wpIdx: 1 % cfg.points.length
+      };
+    });
+
+    function getOrCreateRemotePlayer(id, data = {}) {
+      let entry = remotePlayers.get(id);
+      if (!entry) {
+        const avatarIdx = Number(data.avatar ?? data.role ?? 1) || 1;
+        const doll = makeLovelyDoll(avatarIdx, true);
+        doll.root.position.set(data.x ?? 0, data.y ?? 0, data.z ?? 5);
+        scene.add(doll.root);
+        const fallbackCode = LOVELY_9[avatarIdx % LOVELY_9.length].code;
+        entry = {
+          chibi: doll,
+          name: String(data.name || data.nickname || fallbackCode).slice(0, 12),
+          movingTimer: 0
+        };
+        remotePlayers.set(id, entry);
+      }
+
+      if (data.name || data.nickname) {
+        entry.name = String(data.name || data.nickname).slice(0, 12);
+      }
+      if (typeof data.x === 'number' && typeof data.z === 'number') {
+        const dx = data.x - entry.chibi.root.position.x;
+        const dz = data.z - entry.chibi.root.position.z;
+        if (Math.hypot(dx, dz) > 0.03) {
+          entry.movingTimer = 0.25;
+        }
+        entry.chibi.root.position.x = data.x;
+        entry.chibi.root.position.z = data.z;
+      }
+      if (typeof data.y === 'number') {
+        entry.chibi.root.position.y = Math.max(0, data.y);
+      }
+      const rotY = data.rotY ?? data.facing ?? data.dir;
+      if (typeof rotY === 'number') {
+        entry.chibi.root.rotation.y = rotY;
+      }
+      return entry;
+    }
+
+    function setBubble(id, text) {
+      if (!id || !text) return;
+      chatBubbles.set(id, {
+        text: String(text).slice(0, 24),
+        timer: 4.0
+      });
+    }
+
+    // ==========================================
+    // 7. 集章與獎勵領取點（主場地＋周邊攤位島領小卡＋餐車島領蜂蜜蛋糕）
+    // ==========================================
+    const STAMPS = [
+      {
+        id: 1,
+        name: '藍色搖滾區第一排',
+        rewardLabel: '應援手環',
+        x: 0,
+        z: -2.2,
+        r: 2.0,
+        collected: false
+      },
+      {
+        id: 2,
+        name: '周邊攤位島 #2',
+        rewardLabel: 'LOVELY 小卡',
+        x: -24.2,
+        z: 1.5,
+        r: 2.3,
+        collected: false
+      },
+      {
+        id: 3,
+        name: '藍色餐車島',
+        rewardLabel: '蜂蜜蛋糕',
+        x: 24.2,
+        z: 1.5,
+        r: 2.3,
+        collected: false
+      }
+    ];
+
+    let hasPhotocard = false;
+    let hasHoneyCake = false;
+
+    for (const s of STAMPS) {
+      const ringGeo = new THREE.RingGeometry(1.15, 1.5, 24);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: C.blueGlow,
+        side: THREE.DoubleSide
+      });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(s.x, 0.03, s.z);
+      scene.add(ring);
+      s.ringMesh = ring;
+    }
+
+    const targetMarker = new THREE.Mesh(
+      new THREE.RingGeometry(0.3, 0.5, 16),
+      new THREE.MeshBasicMaterial({ color: C.iceCyan, side: THREE.DoubleSide })
+    );
+    targetMarker.rotation.x = -Math.PI / 2;
+    targetMarker.position.y = 0.04;
+    targetMarker.visible = false;
+    scene.add(targetMarker);
+
+    let clickTarget = null;
+    let showtimeUnlocked = false;
+
+    function setMoveDestination(x, z) {
+      clickTarget = new THREE.Vector3(x, 0, z);
+      targetMarker.position.set(x, 0.04, z);
+      targetMarker.visible = true;
+    }
+
+    function syncProgressToMP() {
+      const collectedCount = STAMPS.filter((s) => s.collected).length;
+      if (window.MP && typeof window.MP.progress === 'function') {
+        window.MP.progress({
+          score: collectedCount,
+          total: STAMPS.length,
+          completed: collectedCount === STAMPS.length,
+          stamps: STAMPS.map((s) => s.collected),
+          hasPhotocard,
+          hasHoneyCake
+        });
+      }
+    }
+
+    function sendChatMessage(rawText) {
+      const text = String(rawText || '').trim().slice(0, 24);
+      if (!text) return;
+      setBubble('local', text);
+      if (window.MP) {
+        if (typeof window.MP.chat === 'function') {
+          window.MP.chat(text);
+        }
+        if (typeof window.MP.send === 'function') {
+          window.MP.send('chat', { text, name: myNickname });
+        }
+      }
+    }
+
+    async function initMultiplayer() {
+      const loaded = await loadMpScript();
+      if (!loaded || !window.MP) {
+        mpStatusEl.textContent = '單機漫遊模式';
+        return;
+      }
+
+      try {
+        mpStatusEl.textContent = '連線中...';
+        await window.MP.connect(SERVER_URL, {
+          name: myNickname,
+          avatar: myAvatarId
+        });
+        mpConnected = true;
+        mpStatusEl.textContent = '已連線共用伺服器';
+
+        if (typeof window.MP.on === 'function') {
+          window.MP.on('players', (listOrMap) => {
+            const entries = Array.isArray(listOrMap)
+              ? listOrMap.map((item, i) => [item.id || `p_${i}`, item])
+              : Object.entries(listOrMap || {});
+
+            const activeIds = new Set();
+            for (const [id, info] of entries) {
+              if (!info || info.isSelf) continue;
+              activeIds.add(id);
+              getOrCreateRemotePlayer(id, info);
+              if (info.chat || info.lastMessage) {
+                setBubble(id, info.chat || info.lastMessage);
+              }
+            }
+
+            for (const [id, entry] of remotePlayers.entries()) {
+              if (!activeIds.has(id)) {
+                scene.remove(entry.chibi.root);
+                remotePlayers.delete(id);
+              }
+            }
+          });
+        }
+
+        if (typeof window.MP.onMessage === 'function') {
+          window.MP.onMessage((msg) => {
+            if (!msg) return;
+            const senderId = msg.id || msg.from || msg.playerId || 'remote';
+            if (msg.type === 'chat' || msg.text || msg.message) {
+              setBubble(senderId, msg.text || msg.message);
+            }
+          });
+        }
+
+        syncProgressToMP();
+      } catch (err) {
+        mpConnected = false;
+        mpStatusEl.textContent = '離線單機模式';
+      }
+    }
+
+    // ==========================================
+    // 8. 頂部導覽列與應援聊天互動
+    // ==========================================
+    let isNightMode = true;
+    const btnNight = document.getElementById('btn-night');
+    btnNight.classList.add('active');
+
+    document.getElementById('lovely-select').addEventListener('change', (e) => {
+      applyPlayerLovelyAppearance(e.target.value);
+    });
+
+    document.getElementById('start-btn').addEventListener('click', () => {
+      const nickVal = document.getElementById('nickname-input').value.trim();
+      const selectedIdx = Number(document.getElementById('lovely-select').value);
+      applyPlayerLovelyAppearance(selectedIdx);
+      myNickname = nickVal ? nickVal.slice(0, 12) : `${LOVELY_9[selectedIdx].code}`;
+      document.getElementById('welcome-modal').style.display = 'none';
+      initMultiplayer();
+    });
+
+    document.getElementById('btn-stage').addEventListener('click', () => {
+      setMoveDestination(0, -2.2);
+    });
+
+    document.getElementById('btn-booth').addEventListener('click', () => {
+      setMoveDestination(-24.2, 1.5);
+    });
+
+    document.getElementById('btn-jump').addEventListener('click', () => {
+      triggerPlayerJump();
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      player.root.position.set(0, 0, 5);
+      player.vy = 0;
+      player.isAirborne = false;
+      clickTarget = null;
+      targetMarker.visible = false;
+    });
+
+    btnNight.addEventListener('click', () => {
+      isNightMode = !isNightMode;
+      btnNight.classList.toggle('active', isNightMode);
+      btnNight.textContent = isNightMode ? '🌌 藍色夜場模式' : '💎 蔚藍彩排模式';
+      scene.background.setHex(isNightMode ? C.bgBlueNight : C.bgBlueDay);
+      hemiLight.intensity = isNightMode ? 1.05 : 1.55;
+      dirLight.intensity = isNightMode ? 1.4 : 1.85;
+    });
+
+    const chatInput = document.getElementById('chat-input');
+    document.getElementById('chat-send').addEventListener('click', () => {
+      sendChatMessage(chatInput.value);
+      chatInput.value = '';
+    });
+    chatInput.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Enter') {
+        sendChatMessage(chatInput.value);
+        chatInput.value = '';
+      }
+    });
+    document.querySelectorAll('.quick-cheer').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sendChatMessage(btn.dataset.msg);
+      });
+    });
+
+    // ==========================================
+    // 9. 移動、跳躍物理、斜視角向量與碰撞滑行
+    // ==========================================
+    const SCREEN_RIGHT = new THREE.Vector3(1, 0, -1).normalize();
+    const SCREEN_UP = new THREE.Vector3(-1, 0, -1).normalize();
+
+    function isInsideWalkable(x, z) {
+      const pad = 0.15;
+      for (const [minX, maxX, minZ, maxZ] of WALKABLE_ZONES) {
+        if (x >= minX + pad && x <= maxX - pad && z >= minZ + pad && z <= maxZ - pad) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function collidesObstacle(x, z) {
+      const r = 0.4;
+      for (const b of BOX_COLLIDERS) {
+        if (x + r > b.minX && x - r < b.maxX && z + r > b.minZ && z - r < b.maxZ) {
+          return true;
+        }
+      }
+      for (const c of CIRCLE_COLLIDERS) {
+        const dx = x - c.x;
+        const dz = z - c.z;
+        if (dx * dx + dz * dz < (r + c.r) * (r + c.r)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function canStandAt(x, z) {
+      return isInsideWalkable(x, z) && !collidesObstacle(x, z);
+    }
+
+    function tryMove(chibi, dx, dz) {
+      const curX = chibi.root.position.x;
+      const curZ = chibi.root.position.z;
+
+      if (canStandAt(curX + dx, curZ + dz)) {
+        chibi.root.position.x = curX + dx;
+        chibi.root.position.z = curZ + dz;
+        return true;
+      }
+      if (dx !== 0 && canStandAt(curX + dx, curZ)) {
+        chibi.root.position.x = curX + dx;
+        return true;
+      }
+      if (dz !== 0 && canStandAt(curX, curZ + dz)) {
+        chibi.root.position.z = curZ + dz;
+        return true;
+      }
+      return false;
+    }
+
+    function updateJumpPhysics(chibi, dt) {
+      if (chibi.isAirborne || chibi.root.position.y > 0) {
+        chibi.vy -= 24 * dt;
+        chibi.root.position.y += chibi.vy * dt;
+        if (chibi.root.position.y <= 0) {
+          chibi.root.position.y = 0;
+          chibi.vy = 0;
+          chibi.isAirborne = false;
+          chibi.root.scale.set(1.08, 0.9, 1.08);
+        }
+      }
+      chibi.root.scale.lerp(new THREE.Vector3(1, 1, 1), 0.2);
+    }
+
+    function animateChibi(chibi, isMoving, dt, t, cheerMode = false) {
+      if (chibi.isAirborne) {
+        chibi.leftLeg.rotation.x = -0.45;
+        chibi.rightLeg.rotation.x = 0.35;
+        chibi.leftArm.rotation.x = -0.8;
+        chibi.rightArm.rotation.x = -2.5 + Math.sin(t * 9) * 0.35;
+        return;
+      }
+
+      if (isMoving) {
+        chibi.walkPhase += dt * 11;
+        const swing = Math.sin(chibi.walkPhase) * 0.65;
+        chibi.leftLeg.rotation.x = swing;
+        chibi.rightLeg.rotation.x = -swing;
+        chibi.leftArm.rotation.x = -swing * 0.7;
+        chibi.rightArm.rotation.x = cheerMode ? -2.4 + Math.sin(t * 9) * 0.35 : swing * 0.7;
+      } else {
+        chibi.leftLeg.rotation.x *= 0.8;
+        chibi.rightLeg.rotation.x *= 0.8;
+        chibi.leftArm.rotation.x *= 0.8;
+        if (cheerMode) {
+          chibi.rightArm.rotation.x = -2.5 + Math.sin(t * 8) * 0.4;
+          chibi.rightArm.rotation.z = Math.cos(t * 6) * 0.25;
+        } else {
+          chibi.rightArm.rotation.x *= 0.8;
+          chibi.rightArm.rotation.z *= 0.8;
+        }
+      }
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+
+    // ==========================================
+    // 10. p5.js 實例模式（HUD、頭頂標籤與互動輸入）
+    // ==========================================
+    new p5((p) => {
+      let lastBannerText = '';
+      let bannerTimer = 0;
+      let moveSendTimer = 0;
+
+      p.setup = () => {
+        const cnv = p.createCanvas(window.innerWidth, window.innerHeight);
+        cnv.style('position', 'fixed');
+        cnv.style('top', '0');
+        cnv.style('left', '0');
+        cnv.style('z-index', '2');
+        cnv.style('pointer-events', 'auto');
+        p.textFont('sans-serif');
+      };
+
+      p.windowResized = () => {
+        p.resizeCanvas(window.innerWidth, window.innerHeight);
+        const asp = window.innerWidth / window.innerHeight;
+        camera.left = -viewSize * asp;
+        camera.right = viewSize * asp;
+        camera.top = viewSize;
+        camera.bottom = -viewSize;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      };
+
+      p.keyPressed = () => {
+        if (document.getElementById('welcome-modal').style.display !== 'none') return;
+        if (document.activeElement === chatInput) return;
+        if (p.key === ' ' || p.keyCode === 32) {
+          triggerPlayerJump();
+          return false;
+        }
+      };
+
+      p.mouseWheel = (event) => {
+        viewSize = p.constrain(viewSize + event.delta * 0.01, 10, 32);
+        const asp = window.innerWidth / window.innerHeight;
+        camera.left = -viewSize * asp;
+        camera.right = viewSize * asp;
+        camera.top = viewSize;
+        camera.bottom = -viewSize;
+        camera.updateProjectionMatrix();
+      };
+
+      p.mousePressed = () => {
+        if (document.getElementById('welcome-modal').style.display !== 'none') return;
+        if (p.mouseY < 65 || p.mouseY > p.height - 65) return;
+
+        const ndc = new THREE.Vector2(
+          (p.mouseX / window.innerWidth) * 2 - 1,
+          -(p.mouseY / window.innerHeight) * 2 + 1
+        );
+        raycaster.setFromCamera(ndc, camera);
+        const hit = new THREE.Vector3();
+        if (raycaster.ray.intersectPlane(groundPlane, hit)) {
+          if (canStandAt(hit.x, hit.z)) {
+            setMoveDestination(hit.x, hit.z);
+          }
+        }
+      };
+
+      function updateSimulation(dt, t) {
+        updateJumpPhysics(player, dt);
+
+        if (document.activeElement === chatInput) {
+          animateChibi(player, false, dt, t, player.root.position.z < 1.5 || showtimeUnlocked);
+          return;
+        }
+
+        let ix = 0;
+        let iz = 0;
+        if (p.keyIsDown(p.LEFT_ARROW) || p.keyIsDown(65)) ix -= 1;
+        if (p.keyIsDown(p.RIGHT_ARROW) || p.keyIsDown(68)) ix += 1;
+        if (p.keyIsDown(p.UP_ARROW) || p.keyIsDown(87)) iz += 1;
+        if (p.keyIsDown(p.DOWN_ARROW) || p.keyIsDown(83)) iz -= 1;
+
+        const moveDir = new THREE.Vector3();
+        const speed = 7.8;
+        let isMoving = false;
+
+        if (ix !== 0 || iz !== 0) {
+          clickTarget = null;
+          targetMarker.visible = false;
+          moveDir
+            .addScaledVector(SCREEN_RIGHT, ix)
+            .addScaledVector(SCREEN_UP, iz)
+            .normalize();
+        } else if (clickTarget) {
+          const toTarget = new THREE.Vector3().subVectors(clickTarget, player.root.position);
+          toTarget.y = 0;
+          if (toTarget.length() > 0.25) {
+            moveDir.copy(toTarget).normalize();
+          } else {
+            clickTarget = null;
+            targetMarker.visible = false;
+          }
+        }
+
+        if (moveDir.lengthSq() > 0) {
+          const moved = tryMove(player, moveDir.x * speed * dt, moveDir.z * speed * dt);
+          if (moved) {
+            isMoving = true;
+            player.root.rotation.y = Math.atan2(moveDir.x, moveDir.z);
+          } else {
+            clickTarget = null;
+            targetMarker.visible = false;
+          }
+        }
+
+        const nearStage = player.root.position.z < 1.5 || showtimeUnlocked;
+        animateChibi(player, isMoving, dt, t, nearStage);
+
+        moveSendTimer += dt;
+        if (mpConnected && window.MP && typeof window.MP.move === 'function' && moveSendTimer >= 0.1) {
+          moveSendTimer = 0;
+          window.MP.move({
+            x: Number(player.root.position.x.toFixed(2)),
+            y: Number(player.root.position.y.toFixed(2)),
+            z: Number(player.root.position.z.toFixed(2)),
+            rotY: Number(player.root.rotation.y.toFixed(2)),
+            name: myNickname,
+            avatar: myAvatarId
+          });
+        }
+
+        for (const [, entry] of remotePlayers.entries()) {
+          if (entry.movingTimer > 0) entry.movingTimer -= dt;
+          const rNearStage = entry.chibi.root.position.z < 1.5 || showtimeUnlocked;
+          animateChibi(entry.chibi, entry.movingTimer > 0, dt, t, rNearStage);
+        }
+
+        for (const [id, b] of chatBubbles.entries()) {
+          b.timer -= dt;
+          if (b.timer <= 0) chatBubbles.delete(id);
+        }
+
+        const desiredCamPos = new THREE.Vector3(
+          player.root.position.x,
+          0,
+          player.root.position.z
+        ).add(CAM_OFFSET);
+        camera.position.lerp(desiredCamPos, 0.1);
+        camera.lookAt(player.root.position.x, 0, player.root.position.z);
+
+        dirLight.position.set(
+          player.root.position.x + 22,
+          35,
+          player.root.position.z + 18
+        );
+        dirLight.target.position.set(player.root.position.x, 0, player.root.position.z);
+
+        animateChibi(singer, false, dt, t, true);
+        singer.root.position.y = 1.5 + Math.abs(Math.sin(t * (showtimeUnlocked ? 7 : 4))) * (showtimeUnlocked ? 0.25 : 0.12);
+        dancerL.root.rotation.y = Math.sin(t * (showtimeUnlocked ? 5 : 3)) * (showtimeUnlocked ? 0.38 : 0.25);
+        dancerR.root.rotation.y = -Math.sin(t * (showtimeUnlocked ? 5 : 3)) * (showtimeUnlocked ? 0.38 : 0.25);
+
+        // 更新多位 LOVELY 路人走動與應援
+        for (const npc of npcCrowd) {
+          const wp = npc.path[npc.wpIdx];
+          const toWp = new THREE.Vector3().subVectors(wp, npc.doll.root.position);
+          if (toWp.length() < 0.3) {
+            npc.wpIdx = (npc.wpIdx + 1) % npc.path.length;
+          } else {
+            toWp.normalize();
+            npc.doll.root.position.addScaledVector(toWp, npc.speed * dt);
+            npc.doll.root.rotation.y = Math.atan2(toWp.x, toWp.z);
+          }
+          animateChibi(npc.doll, true, dt, t, npc.cheer || showtimeUnlocked);
+        }
+
+        let newlyCollected = false;
+        for (const s of STAMPS) {
+          s.ringMesh.scale.setScalar(1 + Math.sin(t * 4 + s.id) * 0.06);
+          if (!s.collected) {
+            const dist = Math.hypot(
+              player.root.position.x - s.x,
+              player.root.position.z - s.z
+            );
+            if (dist < s.r) {
+              s.collected = true;
+              newlyCollected = true;
+              s.ringMesh.material.color.setHex(C.iceCyan);
+              if (s.id === 2) {
+                hasPhotocard = true;
+                lastBannerText = '🃏 領取 LOVELY 小卡＋解鎖印章 #2！';
+              } else if (s.id === 3) {
+                hasHoneyCake = true;
+                lastBannerText = '🍯 領取蜂蜜蛋糕＋解鎖印章 #3！';
+              } else {
+                lastBannerText = `💙 解鎖印章 #${s.id}：${s.name}！`;
+              }
+              bannerTimer = 3.2;
+            }
+          }
+        }
+        if (newlyCollected) {
+          syncProgressToMP();
+        }
+
+        const allCollected = STAMPS.every((s) => s.collected);
+        if (allCollected) {
+          if (!showtimeUnlocked) {
+            showtimeUnlocked = true;
+            showtimeGroup.visible = true;
+            lastBannerText = '🎤 集滿 3 任務！演唱會正式開演新場景解鎖！';
+            bannerTimer = 4.2;
+          }
+
+          const pulse = 0.5 + 0.5 * Math.sin(t * 6.5);
+          const encoreColor = new THREE.Color().setHSL(0.56 + pulse * 0.05, 0.94, 0.45 + pulse * 0.24);
+          mainStageObj.screenMesh.material.color.copy(encoreColor);
+          mainStageObj.screenMesh.material.emissive.copy(encoreColor);
+          stageLight.color.copy(encoreColor);
+          stageLight.intensity = 6.0 + pulse * 1.6;
+
+          for (const b of showtimeBeams) {
+            b.mesh.rotation.z = Math.sin(t * 2.2 + b.phase) * 0.14;
+            b.mesh.material.opacity = 0.28 + 0.15 * Math.sin(t * 5 + b.phase);
+          }
+          for (const o of showtimeOrbs) {
+            const a = o.angle + t * 0.8;
+            o.mesh.position.x = Math.cos(a) * o.radius;
+            o.mesh.position.z = -2.0 + Math.sin(a) * o.radius;
+            o.mesh.position.y = o.yBase + Math.sin(t * 4 + o.angle * 3) * 0.35;
+          }
+        }
+
+        if (bannerTimer > 0) bannerTimer -= dt;
+      }
+
+      function worldToScreen(wx, wy, wz) {
+        const v = new THREE.Vector3(wx, wy, wz).project(camera);
+        return {
+          x: (v.x * 0.5 + 0.5) * p.width,
+          y: (-v.y * 0.5 + 0.5) * p.height
+        };
+      }
+
+      function drawNameAndBubble(pos3D, name, bubbleText, isSelf = false) {
+        const scr = worldToScreen(pos3D.x, pos3D.y + 2.75, pos3D.z);
+        p.push();
+        p.translate(scr.x, scr.y);
+
+        if (bubbleText) {
+          p.fill('#e0f2fe');
+          p.stroke('#38bdf8');
+          p.strokeWeight(1.5);
+          p.rectMode(p.CENTER);
+          p.rect(0, -28, Math.max(84, bubbleText.length * 12 + 24), 24, 12);
+          p.noStroke();
+          p.fill('#071326');
+          p.textAlign(p.CENTER, p.CENTER);
+          p.textSize(11);
+          p.textStyle(p.BOLD);
+          p.text(bubbleText, 0, -27);
+        }
+
+        p.fill(isSelf ? 'rgba(56, 189, 248, 0.94)' : 'rgba(13, 27, 51, 0.9)');
+        p.stroke(isSelf ? '#bae6fd' : 'rgba(125, 211, 252, 0.35)');
+        p.strokeWeight(1);
+        p.rectMode(p.CENTER);
+        p.rect(0, 0, Math.max(66, name.length * 11 + 18), 20, 10);
+
+        p.noStroke();
+        p.fill(isSelf ? '#071326' : '#e0f2fe');
+        p.textAlign(p.CENTER, p.CENTER);
+        p.textSize(11);
+        p.textStyle(p.BOLD);
+        p.text(name, 0, 1);
+        p.pop();
+      }
+
+      function drawHUD() {
+        p.clear();
+
+        for (const s of STAMPS) {
+          const pos = worldToScreen(s.x, 1.6, s.z);
+          p.push();
+          p.translate(pos.x, pos.y);
+
+          p.noStroke();
+          p.fill(s.collected ? '#38bdf8' : '#0d1b33');
+          p.rectMode(p.CENTER);
+          p.rect(0, 0, 166, 28, 14);
+
+          p.stroke(s.collected ? '#e0f2fe' : '#38bdf8');
+          p.strokeWeight(1.5);
+          p.noFill();
+          p.rect(0, 0, 166, 28, 14);
+
+          p.noStroke();
+          p.fill(s.collected ? '#071326' : '#7dd3fc');
+          p.textAlign(p.CENTER, p.CENTER);
+          p.textSize(11);
+          p.textStyle(p.BOLD);
+          const icon = s.collected ? '✓' : `0${s.id}`;
+          const tag = s.id === 2 ? ' (領小卡)' : s.id === 3 ? ' (領蜂蜜蛋糕)' : '';
+          p.text(`${icon} ${s.name}${tag}`, 0, 1);
+          p.pop();
+        }
+
+        const selfBubble = chatBubbles.get('local')?.text || '';
+        drawNameAndBubble(player.root.position, myNickname, selfBubble, true);
+
+        for (const [id, entry] of remotePlayers.entries()) {
+          const bText = chatBubbles.get(id)?.text || '';
+          drawNameAndBubble(entry.chibi.root.position, entry.name, bText, false);
+        }
+
+        const collectedCount = STAMPS.filter((s) => s.collected).length;
+        const allDone = collectedCount === STAMPS.length;
+
+        p.push();
+        p.fill(10, 22, 46, 228);
+        p.stroke(allDone ? '#7dd3fc' : '#38bdf8');
+        p.strokeWeight(1.5);
+        p.rect(18, p.height - 190, 290, 172, 14);
+
+        p.noStroke();
+        p.fill('#f0f9ff');
+        p.textSize(14);
+        p.textStyle(p.BOLD);
+        p.text('🎫 LOVELY 藍色集章護照', 34, p.height - 166);
+
+        p.fill(allDone ? '#7dd3fc' : '#38bdf8');
+        p.textSize(12);
+        p.text(
+          allDone
+            ? '🎤 演唱會正式開演！新舞台場景已啟動！'
+            : `集章進度：${collectedCount} / ${STAMPS.length}`,
+          34,
+          p.height - 144
+        );
+
+        p.textStyle(p.NORMAL);
+        STAMPS.forEach((s, idx) => {
+          const y = p.height - 120 + idx * 21;
+          p.fill(s.collected ? '#7dd3fc' : '#93c5fd');
+          p.text(`${s.collected ? '★' : '☆'} 0${s.id} ${s.name}（${s.rewardLabel}）`, 34, y);
+        });
+
+        p.fill('#bae6fd');
+        p.textSize(11.5);
+        p.text(
+          `背包：${hasPhotocard ? '✓ LOVELY 小卡' : '未領小卡'} ｜ ${hasHoneyCake ? '✓ 蜂蜜蛋糕' : '未領蜂蜜蛋糕'}`,
+          34,
+          p.height - 52
+        );
+        p.pop();
+
+        p.push();
+        p.fill(10, 22, 46, 212);
+        p.noStroke();
+        p.rect(p.width - 255, p.height - 128, 237, 56, 12);
+        p.fill('#bae6fd');
+        p.textSize(12);
+        p.text('WASD / 方向鍵移動｜Space 跳躍', p.width - 241, p.height - 104);
+        p.text('攤位島領小卡｜餐車島領蜂蜜蛋糕', p.width - 241, p.height - 84);
+        p.pop();
+
+        if (bannerTimer > 0) {
+          p.push();
+          p.rectMode(p.CENTER);
+          p.fill('#38bdf8');
+          p.noStroke();
+          p.rect(p.width / 2, 84, 360, 38, 19);
+          p.fill('#071326');
+          p.textAlign(p.CENTER, p.CENTER);
+          p.textSize(13.5);
+          p.textStyle(p.BOLD);
+          p.text(lastBannerText, p.width / 2, 85);
+          p.pop();
+        }
+      }
+
+      p.draw = () => {
+        const dt = Math.min(p.deltaTime / 1000, 0.05);
+        const t = p.millis() / 1000;
+
+        updateSimulation(dt, t);
+        renderer.render(scene, camera);
+        drawHUD();
+      };
+    });
+  </script>
+</body>
+</html>
